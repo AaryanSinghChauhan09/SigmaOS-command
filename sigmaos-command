@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# sigmaos-command — command runner & dispatcher for SigmaOS.
+# Run commands with profiles (env, cwd, timeout), list shell functions,
+# and provide a command_not_found handler hook.
+# Inspired by `env`, `timeout`, and fish's `funced`/abbr concepts.
+#
+# Commands:
+#   sigmaos-command run [--env K=V]... [--cwd DIR] [--timeout S] CMD [ARGS]
+#                                   Run CMD with optional overrides
+#   sigmaos-command which CMD        Resolve CMD to its path
+#   sigmaos-command env              Show effective command environment
+#   sigmaos-command missing CMD      command_not_found_handle hook (exit 127)
+#   -h, --help                       Show this help
+#
+# Exit code: passes through CMD's status; 1 usage; 127 not found.
+
+set -u
+PROG="sigmaos-command"
+
+usage() {
+    cat <<EOF
+Usage: $PROG <command> [args]
+
+  run [OPTS] CMD [ARGS]   Run CMD with overrides:
+                            --env K=V     set env var
+                            --cwd DIR     working directory
+                            --timeout S   kill after S seconds
+  which CMD               Print resolved path for CMD
+  env                     Show command-relevant environment
+  missing CMD             command_not_found handler (prints suggestions)
+  -h, --help              Show this help
+EOF
+}
+
+cmd_run() {
+    local -a envs=() cargs=()
+    local cwd="" timeout=""
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --env)     envs+=("$2"); shift 2 ;;
+            --cwd)     cwd="$2"; shift 2 ;;
+            --timeout) timeout="$2"; shift 2 ;;
+            --)        shift; cargs=("$@"); break ;;
+            -*)        echo "$PROG: unknown option $1" >&2; return 1 ;;
+            *)         cargs=("$@"); break ;;
+        esac
+    done
+    [[ ${#cargs[@]} -eq 0 ]] && { echo "Usage: $PROG run [OPTS] CMD [ARGS]" >&2; return 1; }
+    local cmd="${cargs[0]}"
+    command -v "$cmd" >/dev/null 2>&1 || {
+        echo "$PROG: command not found: $cmd" >&2; return 127; }
+    if [[ -n "$cwd" ]]; then
+        [[ -d "$cwd" ]] || { echo "$PROG: no such dir: $cwd" >&2; return 1; }
+        cd "$cwd" || return 1
+    fi
+    for kv in ${envs[@]+"${envs[@]}"}; do export "$kv"; done
+    if [[ -n "$timeout" ]]; then
+        command -v timeout >/dev/null && exec timeout "$timeout" "${cargs[@]}"
+    fi
+    exec "${cargs[@]}"
+}
+
+cmd_which() {
+    local cmd="${1:-}"
+    [[ -z "$cmd" ]] && { echo "Usage: $PROG which CMD" >&2; return 1; }
+    command -v "$cmd" || { echo "$PROG: not found: $cmd" >&2; return 127; }
+}
+
+cmd_env() {
+    echo "== Command environment =="
+    echo "PATH=$PATH"
+    echo "HOME=$HOME"
+    echo "USER=$USER"
+    echo "SHELL=${SHELL:-?}"
+    echo "TERM=${TERM:-?}"
+    echo "LANG=${LANG:-?}"
+    echo "XDG_SESSION_TYPE=${XDG_SESSION_TYPE:-?}"
+    echo "WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-}"
+    echo "DISPLAY=${DISPLAY:-}"
+}
+
+cmd_missing() {
+    local cmd="${1:-}"
+    [[ -z "$cmd" ]] && return 127
+    echo "$PROG: command not found: $cmd" >&2
+    # suggestions: similar commands on PATH + sigmaos-* tools
+    local sug
+    sug=$(compgen -c | grep -i "${cmd:0:4}" 2>/dev/null | sort -u | head -5)
+    if [[ -n "$sug" ]]; then
+        echo "Did you mean:" >&2
+        echo "$sug" | sed 's/^/  /' >&2
+    fi
+    return 127
+}
+
+case "${1:-env}" in
+    run)     shift; cmd_run "$@" ;;
+    which)   shift; cmd_which "$@" ;;
+    env)     cmd_env ;;
+    missing) shift; cmd_missing "$@" ;;
+    -h|--help|help) usage; exit 0 ;;
+    "")     cmd_env ;;
+    *) echo "$PROG: unknown command: $1" >&2; usage >&2; exit 1 ;;
+esac
