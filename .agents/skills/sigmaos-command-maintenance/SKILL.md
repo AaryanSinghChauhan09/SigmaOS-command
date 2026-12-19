@@ -1,6 +1,6 @@
 ---
 name: sigmaos-command-maintenance
-description: Maintain SigmaOS-command (sigmaos): Command runner/dispatcher — run with env/cwd/timeout, which, env, missing-command handler.
+description: "Maintain SigmaOS-command (sigmaos): Command runner/dispatcher — run with env/cwd/timeout, which, env, missing-command handler."
 ---
 
 # SigmaOS-command Maintenance & Parity Skill
