@@ -4,7 +4,7 @@ Command runner/dispatcher — run with env/cwd/timeout, which, env, missing-comm
 
 ## Overview
 
-`SigmaOS-command` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-command` — Command runner/dispatcher — run with env/cwd/timeout, which, env, missing-command handler. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, tested code, and SigmaOS identity only.
 
