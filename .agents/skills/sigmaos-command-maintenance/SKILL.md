@@ -25,12 +25,12 @@ Use this skill whenever modifying `SigmaOS-command` code, tests, manifests, or d
 
 ## 2. Current Status
 
-- **Working State:** Not recorded
-- **Maturity:** Not recorded
-- **Test Evidence:** Not recorded
-- **Next Milestone:** Not recorded
-- **CI Workflows:** Not recorded
-- **Git State:** Not recorded
+- **Working State:** Implemented — see STATUS.md
+- **Maturity:** Stable
+- **Test Evidence:** bash -n clean; run/which/missing verified
+- **Next Milestone:** See STATUS.md §1 and wiki REMAINING_WORK.md backlog
+- **CI Workflows:** ci.yml
+- **Git State:** `main` @ e4714fb; clean, pushed
 
 ## 3. Rules & Guidelines
 
