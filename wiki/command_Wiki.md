@@ -6,7 +6,7 @@ Command runner/dispatcher — run with env/cwd/timeout, which, env, missing-comm
 
 SigmaOS-command is a SigmaOS component. **Kind:** system_tool · **Category:** sigmaos
 
-**Provides:** `command_dispatch` `shell_integration`
+**Provides:** `command_dispatch`, `shell_integration`
 
 **Depends on:** (none)
 
