@@ -2,8 +2,8 @@
 
 - **Description:** Command runner/dispatcher — run with env/cwd/timeout, which, env, missing-command handler.
 - **Kind:** system_tool
-- **Language:** Rust · **Maturity:** Stable
-- **Implementation:** Rust crate — 1 source file(s), ~50 non-empty LOC + shell tool(s): `sigmaos-command`
+- **Language:** shell · **Maturity:** Stable
+- **Implementation:** shell tool(s): `sigmaos-command`
 - **Tests:** `tests/` present
 - **Provides:** `command_dispatch`, `shell_integration`
 
@@ -29,10 +29,6 @@ bash -n clean; run/which/missing verified
 ## Quick start
 
 ```sh
-(no build recipe — see AGENTS.md)
-```
-
-```sh
 ./sigmaos-command --help
 ```
 
@@ -44,7 +40,8 @@ bash -n clean; run/which/missing verified
 ## Build & Test
 
 ```sh
-(no build recipe — see AGENTS.md)
+bash -n sigmaos-command
+./sigmaos-command
 ```
 
 ## Agent notes
