@@ -2,6 +2,7 @@
 
 - [Home](Home.md)
 - [command_Wiki](command_Wiki.md) — SigmaOS-command Component Wiki
+- [Development-Plan](Development-Plan.md) — SigmaOS-command — Development Plan
 
 ## Fleet
 
